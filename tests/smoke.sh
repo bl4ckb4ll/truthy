@@ -33,7 +33,7 @@ attach_links "$fixture" > "$actual"
 cmp "$expected" "$actual"
 for link in 'https://example.org/alpha' 'https://example.org/beta'; do
     edge=$(printf 'artifact\t%s\tlinks-to\turl\t%s\t' "$digest" "$link")
-    grep -Fx "$edge" "$link_run/edges.tsv" >/dev/null
+    grep -F "$edge" "$link_run/edges.tsv" | grep -F "mode=hypothetical&caller=https%3A%2F%2Fexample.org%2Fstart" >/dev/null
 done
 trace_entry=$(printf '\tlinks\t%s\tcount=2 base=https://example.org/start' "$digest")
 grep -F "$trace_entry" "$link_run/trace.tsv" >/dev/null
@@ -81,7 +81,7 @@ model_with_fixed_clock() {
         script=$1
         shift
         . "$script"
-    ' model-fixture "$root/bin/truthy-model" "$@"
+    ' "$root/bin/truthy-model" "$root/bin/truthy-model" "$@"
 }
 
 run="$work/parallel"
