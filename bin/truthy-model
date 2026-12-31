@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+helper=$(dirname -- "$0")/truthy_reconcile.py
+if [ "$#" -eq 2 ] && [ "$1" = "--reconcile" ]; then
+    exec python3 "$helper" "$2"
+fi
+
 if [ "$#" -lt 5 ]; then
     echo "usage: truthy-model RUN_DIR MODEL_ID MODEL_REVISION -- COMMAND [ARG ...]" >&2
     exit 2
@@ -44,6 +49,7 @@ hash_file() {
 }
 
 umask 077
+python3 "$helper" "$run_dir"
 reservation=$(mktemp -d -- "$run_dir/model-runs/.pending.XXXXXXXXXXXX")
 trap 'rm -rf -- "$reservation"' EXIT
 trap 'exit 129' HUP

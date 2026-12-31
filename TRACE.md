@@ -79,3 +79,24 @@ model-runs/run-<opaque-id>/
 The runner requires nonempty, single-line model and revision labels. Each worker invocation gets an independent identity even when multiple invocations share the prompt, worker and second. `argv.nul` preserves the command and arguments byte for byte. `captured-utc.txt` records completion time.
 
 `truthy-model` stages its files privately on the investigation filesystem. It uses `flock` to serialize model capture publication and index writes. The completed record appears as one directory, and new model trace and edge entries refer to that directory by its relative path. A worker's nonzero exit and diagnostics are retained. An interrupted final index write can leave a completed record that requires reconciliation. Older timestamp-prefixed directories and their records are left in place.
+
+Before starting a model worker, Truthy recovers missing model rows under
+the shared capture lock. For recovery alone run
+`sh bin/truthy-model --reconcile RUN_DIR`. Completed attempts are indexed
+by their directory names. Both indexes are checked before either changes.
+A unique unfinished last row is completed in place by appending its suffix.
+Ambiguous tails, duplicate rows and conflicts stop recovery. Recovery trusts
+the capture metadata and does not reevaluate models or rehash the outputs.
+
+### Replay one fetch
+
+Use the key in the third column of a fetch trace record.
+
+    python3 bin/truthy_replay.py RUN_DIR OBSERVATION_KEY
+    python3 bin/truthy_replay.py RUN_DIR OBSERVATION_KEY --document
+
+The first command prints the decision, curl exit, HTTP status, stored byte
+count and effective URL as TSV. The second emits document bytes for complete
+and empty responses only. A missing response, interrupted download, partial
+range, HTTP error or no-content reply produces a diagnostic and a nonzero exit.
+The original bytes remain available in the body store for diagnosis.

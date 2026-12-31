@@ -38,7 +38,7 @@ model_with_fixed_clock() {
         script=$1
         shift
         . "$script"
-    ' model-fixture "$root/bin/truthy-model" "$@"
+    ' "$root/bin/truthy-model" "$root/bin/truthy-model" "$@"
 }
 
 run="$work/parallel"
