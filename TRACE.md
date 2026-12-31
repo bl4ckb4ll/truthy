@@ -58,6 +58,8 @@ Each fetch publishes its own private directory at `artifacts/sha256/<sha256>/fet
 
 Fetch and model writers share one publication lock. Bodies are added by a no-replacement link, and a reused body must match its directory digest. The fetch trace identifies the observation by its relative path. The graph connects the requested URL to both its observation and artifact, with a separate observation-to-artifact edge.
 
+When `truthy-links.py` attaches links to a run, both the input bytes and the stored body must match the supplied SHA-256 digest. The parser reads the verified input buffer. The stored digest is checked under the capture lock before link edges or trace rows are appended. Standalone extraction uses the supplied input file directly.
+
 ## Model run identity
 
 Each run records:
@@ -100,3 +102,14 @@ count and effective URL as TSV. The second emits document bytes for complete
 and empty responses only. A missing response, interrupted download, partial
 range, HTTP error or no-content reply produces a diagnostic and a nonzero exit.
 The original bytes remain available in the body store for diagnosis.
+
+### Link provenance
+
+    python3 bin/truthy-links.py --run RUN_DIR --observation OBSERVATION_KEY
+
+This mode reads a verified, complete document. Relative destinations use
+the effective response URL after redirects and the first HTML base href.
+The edge note contains URL-encoded fields for mode, observation, effective
+URL, the optional document base and the resolved base. A caller supplying
+a body and URL directly produces a hypothetical edge with a caller field.
+The trace retains the same provenance even when no links were found.
